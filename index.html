@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario 2025 - Turnos Laborales</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --color-manana: #f44336; /* Cambiado a rojo */
+            --color-tarde: #ff9800;
+            --color-noche: #2196f3;
+            --color-libre: #4caf50; /* Cambiado a verde */
+            --color-gordi: #e91e63; /* Nuevo color para Gordi (rosa) */
+            --color-dia-actual: #ffeb3b;
+            --color-fondo: #f9f9f9;
+            --color-texto: #333;
+            --color-borde: #ddd;
+            --color-hover: #e0e0e0;
+            --color-fin-semana: #f8f8f8;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--color-texto);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .contenedor {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .contenedor::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #f44336, #ff9800, #2196f3, #4caf50, #e91e63); /* Añadido color para Gordi */
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            border-radius: 10px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 60%);
+            transform: rotate(30deg);
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .descripcion {
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .meses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .mes {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            padding: 20px;
+            width: 100%;
+            max-width: 380px;
+            margin-bottom: 10px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mes::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #f44336, #ff9800, #2196f3, #e91e63); /* Añadido color para Gordi */
+        }
+        
+        .mes:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+        }
+        
+        .mes-titulo {
+            text-align: center;
+            margin: 0 0 15px 0;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--color-borde);
+            color: #2c3e50;
+            font-size: 1.5rem;
+        }
+        
+        .dias-semana {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 12px;
+            color: #555;
+        }
+        
+        .dias-semana div:nth-child(6), .dias-semana div:nth-child(7) {
+            color: #e74c3c;
+        }
+        
+        .dias-mes {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        
+        .dia {
+            height: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--color-borde);
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sabado, .domingo {
+            background-color: var(--color-fin-semana);
+        }
+        
+        .dia:hover {
+            background-color: var(--color-hover);
+            transform: scale(1.05);
+        }
+        
+        .vacio {
+            border: none;
+            cursor: default;
+            background: transparent !important;
+        }
+        
+        .vacio:hover {
+            transform: none;
+            background: transparent;
+        }
+        
+        .manana {
+            background-color: var(--color-manana);
+            color: white;
+        }
+        
+        .tarde {
+            background-color: var(--color-tarde);
+            color: white;
+        }
+        
+        .noche {
+            background-color: var(--color-noche);
+            color: white;
+        }
+        
+        .libre {
+            background-color: var(--color-libre);
+            color: white;
+        }
+        
+        .gordi {
+            background-color: white !important; /* Fondo blanco */
+            color: #e91e63; /* Color rosa para el corazón */
+            position: relative;
+            font-size: 24px; /* Tamaño grande para el corazón */
+        }
+        
+        .gordi::before {
+            content: "❤️"; /* Corazón grande */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px; /* Tamaño del corazón */
+        }
+        
+        .gordi .numero-dia {
+            display: none; /* Ocultar el número del día */
+        }
+        
+        .hoy {
+            border: 2px solid var(--color-dia-actual);
+            box-shadow: 0 0 8px var(--color-dia-actual);
+        }
+        
+        .turno-indicador {
+            font-size: 9px;
+            position: absolute;
+            bottom: 2px;
+            font-weight: bold;
+        }
+        
+        .controles {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 25px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-guardar {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+        }
+        
+        .btn-guardar:hover {
+            background: linear-gradient(to right, #1a252f, #3a5370);
+            transform: translateY(-2px);
+        }
+        
+        .btn-cargar {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+        }
+        
+        .btn-cargar:hover {
+            background: linear-gradient(to right, #2980b9, #1a252f);
+            transform: translateY(-2px);
+        }
+        
+        .btn-limpiar {
+            background: linear-gradient(to right, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-limpiar:hover {
+            background: linear-gradient(to right, #c0392b, #a23526);
+            transform: translateY(-2px);
+        }
+        
+        .leyenda {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+        
+        .leyenda-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .leyenda-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        .manana-leyenda {
+            background-color: var(--color-manana);
+        }
+        
+        .tarde-leyenda {
+            background-color: var(--color-tarde);
+        }
+        
+        .noche-leyenda {
+            background-color: var(--color-noche);
+        }
+        
+        .libre-leyenda {
+            background-color: var(--color-libre);
+        }
+        
+        .gordi-leyenda {
+            background-color: var(--color-gordi);
+        }
+        
+        .hoy-leyenda {
+            border: 2px solid var(--color-dia-actual);
+            width: 16px;
+            height: 16px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-contenido {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            position: relative;
+            transform: scale(0.9);
+            opacity: 0;
+            animation: modalAppear 0.3s forwards;
+        }
+        
+        @keyframes modalAppear {
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .modal-titulo {
+            margin-bottom: 15px;
+            text-align: center;
+            color: #2c3e50;
+        }
+        
+        .opciones-turno {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+        }
+        
+        .opcion-turno {
+            padding: 12px;
+            border: 2px solid var(--color-borde);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+        
+        .opcion-turno:hover {
+            transform: translateX(5px);
+        }
+        
+        .opcion-manana:hover {
+            border-color: var(--color-manana);
+            background-color: rgba(244, 67, 54, 0.1); /* Actualizado a rojo */
+        }
+        
+        .opcion-tarde:hover {
+            border-color: var(--color-tarde);
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+        
+        .opcion-noche:hover {
+            border-color: var(--color-noche);
+            background-color: rgba(33, 150, 243, 0.1);
+        }
+        
+        .opcion-libre:hover {
+            border-color: var(--color-libre);
+            background-color: rgba(76, 175, 80, 0.1); /* Actualizado a verde */
+        }
+        
+        .opcion-gordi:hover {
+            border-color: var(--color-gordi);
+            background-color: rgba(233, 30, 99, 0.1);
+        }
+        
+        .modal-botones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .modal-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn-cancelar {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-cancelar:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-aplicar {
+            background-color: #2c3e50;
+            color: white;
+        }
+        
+        .btn-aplicar:hover {
+            background-color: #1a252f;
+        }
+        
+        .notificacion {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        
+        .notificacion.mostrar {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .mes {
+                width: 100%;
+            }
+            
+            .controles {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+                justify-content: center;
+            }
+            
+            .leyenda {
+                flex-direction: column;
+                align-items: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <header>
+            <h1><i class="fas fa-calendar-alt"></i> Calendario de Turnos 2025</h1>
+            <p class="descripcion">Haz clic en cualquier día para asignar turnos de mañana, tarde, noche, Gordi o marcarlo como día libre. Tus selecciones se guardarán automáticamente.</p>
+        </header>
+        
+        <div class="meses" id="calendario">
+            <!-- Los meses se generarán con JavaScript -->
+        </div>
+        
+        <div class="controles">
+            <button class="btn btn-guardar" id="guardar">
+                <i class="fas fa-save"></i> Guardar Calendario
+            </button>
+            <button class="btn btn-cargar" id="cargar">
+                <i class="fas fa-download"></i> Cargar Turnos
+            </button>
+            <button class="btn btn-limpiar" id="limpiar">
+                <i class="fas fa-broom"></i> Limpiar Todo
+            </button>
+        </div>
+        
+        <div class="leyenda">
+            <div class="leyenda-item">
+                <div class="leyenda-color manana-leyenda"></div>
+                <span>Turno de mañana (7:00-15:00)</span>
+            </div>
+            <div class="leyenda-item">
+                <div class="leyenda-color tarde-leyenda"></div>
+                <span>Turno de tarde (15:00-23:00)</span>
+            </div>
+            <div class="leyenda-item">
+                <div class="leyenda-color noche-leyenda"></div>
+                <span>Turno de noche (23:00-7:00)</span>
+            </div>
+            <div class="leyenda-item">
+                <div class="leyenda-color libre-leyenda"></div>
+                <span>Día libre</span>
+            </div>
+            <div class="leyenda-item">
+                <div class="leyenda-color gordi-leyenda"></div>
+                <span>Gordi ❤️</span>
+            </div>
+            <div class="leyenda-item">
+                <div class="leyenda-color hoy-leyenda"></div>
+                <span>Hoy</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para seleccionar turno -->
+    <div class="modal" id="modalTurno">
+        <div class="modal-contenido">
+            <h3 class="modal-titulo" id="modalTitulo">Seleccionar turno para el día <span id="diaSeleccionado"></span></h3>
+            <div class="opciones-turno">
+                <div class="opcion-turno opcion-manana" data-turno="manana">
+                    <i class="fas fa-sun"></i> Turno de mañana (7:00 - 15:00)
+                </div>
+                <div class="opcion-turno opcion-tarde" data-turno="tarde">
+                    <i class="fas fa-cloud-sun"></i> Turno de tarde (15:00 - 23:00)
+                </div>
+                <div class="opcion-turno opcion-noche" data-turno="noche">
+                    <i class="fas fa-moon"></i> Turno de noche (23:00 - 7:00)
+                </div>
+                <div class="opcion-turno opcion-libre" data-turno="libre">
+                    <i class="fas fa-umbrella-beach"></i> Día libre
+                </div>
+                <div class="opcion-turno opcion-gordi" data-turno="gordi">
+                    <i class="fas fa-heart"></i> Gordi ❤️
+                </div>
+            </div>
+            <div class="modal-botones">
+                <button class="modal-btn btn-cancelar" id="cancelarTurno">Cancelar</button>
+                <button class="modal-btn btn-aplicar" id="aplicarTurno">Aplicar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notificacion" id="notificacion"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configuración de meses para 2025 (con lunes como primer día)
+            const meses = [
+                { 
+                    nombre: 'Septiembre', 
+                    dias: 30, 
+                    // 1 de septiembre de 2025 es lunes (1=lunes, 2=martes, ... 0=domingo)
+                    // Ajustamos para que el calendario empiece en lunes
+                    inicio: 0 // 0 espacios vacíos al principio porque el día 1 es lunes
+                }, 
+                { 
+                    nombre: 'Octubre', 
+                    dias: 31, 
+                    // 1 de octubre de 2025 es miércoles (3)
+                    // Necesitamos 2 espacios vacíos (lunes y martes) antes del miércoles
+                    inicio: 2 
+                }, 
+                { 
+                    nombre: 'Noviembre', 
+                    dias: 30, 
+                    // 1 de noviembre de 2025 es sábado (6)
+                    // Necesitamos 4 espacios vacíos (lunes a jueves) antes del viernes
+                    inicio: 4 
+                }
+            ];
+            
+            // Días de la semana comenzando con lunes
+            const diasSemana = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+            
+            const hoy = new Date();
+            const calendario = document.getElementById('calendario');
+            const modal = document.getElementById('modalTurno');
+            const notificacion = document.getElementById('notificacion');
+            
+            // Variables para el día seleccionado
+            let diaSeleccionado = null;
+            let mesSeleccionado = null;
+            let turnoSeleccionado = null;
+            
+            // Cargar datos guardados
+            let turnos = JSON.parse(localStorage.getItem('turnosCalendario2025')) || {};
+            
+            // Generar calendarios
+            meses.forEach((mes, indexMes) => {
+                const mesElement = document.createElement('div');
+                mesElement.className = 'mes';
+                
+                const titulo = document.createElement('h2');
+                titulo.className = 'mes-titulo';
+                titulo.textContent = mes.nombre;
+                mesElement.appendChild(titulo);
+                
+                const diasSemanaElement = document.createElement('div');
+                diasSemanaElement.className = 'dias-semana';
+                diasSemana.forEach(dia => {
+                    const diaElement = document.createElement('div');
+                    diaElement.textContent = dia;
+                    diasSemanaElement.appendChild(diaElement);
+                });
+                mesElement.appendChild(diasSemanaElement);
+                
+                const diasMesElement = document.createElement('div');
+                diasMesElement.className = 'dias-mes';
+                
+                // Días vacíos al inicio (para alinear correctamente el primer día)
+                for (let i = 0; i < mes.inicio; i++) {
+                    const vacio = document.createElement('div');
+                    vacio.className = 'dia vacio';
+                    diasMesElement.appendChild(vacio);
+                }
+                
+                // Días del mes
+                for (let i = 1; i <= mes.dias; i++) {
+                    const diaElement = document.createElement('div');
+                    diaElement.className = 'dia';
+                    
+                    // Añadir el número del día en un span para poder ocultarlo en días Gordi
+                    const numeroDia = document.createElement('span');
+                    numeroDia.className = 'numero-dia';
+                    numeroDia.textContent = i;
+                    diaElement.appendChild(numeroDia);
+                    
+                    // Añadir clase para fin de semana (sábado y domingo)
+                    // Como empezamos con lunes (0), los días 5 y 6 son fin de semana
+                    const diaDeLaSemana = (mes.inicio + i - 1) % 7;
+                    if (diaDeLaSemana === 5) {
+                        diaElement.classList.add('sabado');
+                    } else if (diaDeLaSemana === 6) {
+                        diaElement.classList.add('domingo');
+                    }
+                    
+                    // Comprobar si es hoy (solo si estamos en 2025)
+                    if (hoy.getFullYear() === 2025 && hoy.getMonth() === (8 + indexMes) && hoy.getDate() === i) {
+                        diaElement.classList.add('hoy');
+                    }
+                    
+                    // Comprobar estado guardado
+                    const clave = `${mes.nombre}-${i}`;
+                    if (turnos[clave]) {
+                        diaElement.classList.add(turnos[clave]);
+                        
+                        // Añadir indicador de turno (excepto para Gordi)
+                        if (turnos[clave] !== 'gordi') {
+                            const indicador = document.createElement('span');
+                            indicador.className = 'turno-indicador';
+                            
+                            switch(turnos[clave]) {
+                                case 'manana':
+                                    indicador.textContent = 'M';
+                                    break;
+                                case 'tarde':
+                                    indicador.textContent = 'T';
+                                    break;
+                                case 'noche':
+                                    indicador.textContent = 'N';
+                                    break;
+                                case 'libre':
+                                    indicador.textContent = 'Libre';
+                                    break;
+                            }
+                            
+                            diaElement.appendChild(indicador);
+                        }
+                    }
+                    
+                    // Añadir funcionalidad de clic
+                    diaElement.addEventListener('click', function() {
+                        diaSeleccionado = i;
+                        mesSeleccionado = mes.nombre;
+                        
+                        // Actualizar texto del modal
+                        document.getElementById('diaSeleccionado').textContent = `${i} de ${mes.nombre}`;
+                        
+                        // Mostrar modal
+                        modal.style.display = 'flex';
+                        turnoSeleccionado = null;
+                        
+                        // Resetear selecciones en el modal
+                        document.querySelectorAll('.opcion-turno').forEach(opcion => {
+                            opcion.style.borderColor = '';
+                        });
+                    });
+                    
+                    diasMesElement.appendChild(diaElement);
+                }
+                
+                mesElement.appendChild(diasMesElement);
+                calendario.appendChild(mesElement);
+            });
+            
+            // Seleccionar turno en el modal
+            const opcionesTurno = document.querySelectorAll('.opcion-turno');
+            opcionesTurno.forEach(opcion => {
+                opcion.addEventListener('click', function() {
+                    // Quitar selección anterior
+                    opcionesTurno.forEach(o => o.style.borderColor = '');
+                    
+                    // Marcar selección actual
+                    this.style.borderColor = this.classList.contains('opcion-manana') ? '#f44336' : // Cambiado a rojo
+                                           this.classList.contains('opcion-tarde') ? '#ff9800' :
+                                           this.classList.contains('opcion-noche') ? '#2196f3' : 
+                                           this.classList.contains('opcion-libre') ? '#4caf50' : '#e91e63'; // Color para Gordi
+                    
+                    turnoSeleccionado = this.getAttribute('data-turno');
+                });
+            });
+            
+            // Aplicar turno seleccionado
+            document.getElementById('aplicarTurno').addEventListener('click', function() {
+                if (diaSeleccionado && mesSeleccionado && turnoSeleccionado) {
+                    const clave = `${mesSeleccionado}-${diaSeleccionado}`;
+                    
+                    // Encontrar el elemento del día y actualizarlo
+                    const mesesDom = document.querySelectorAll('.mes');
+                    let diaEncontrado = false;
+                    
+                    mesesDom.forEach(mesDom => {
+                        if (mesDom.querySelector('.mes-titulo').textContent === mesSeleccionado) {
+                            const dias = mesDom.querySelectorAll('.dia:not(.vacio)');
+                            dias.forEach(dia => {
+                                const numeroDia = parseInt(dia.querySelector('.numero-dia').textContent);
+                                if (numeroDia === diaSeleccionado) {
+                                    // Limpiar clases anteriores
+                                    dia.classList.remove('manana', 'tarde', 'noche', 'libre', 'gordi');
+                                    
+                                    // Añadir nueva clase
+                                    dia.classList.add(turnoSeleccionado);
+                                    
+                                    // Eliminar cualquier indicador existente
+                                    const indicadorExistente = dia.querySelector('.turno-indicador');
+                                    if (indicadorExistente) {
+                                        indicadorExistente.remove();
+                                    }
+                                    
+                                    // Para turnos Gordi, no añadir indicador
+                                    if (turnoSeleccionado !== 'gordi') {
+                                        // Actualizar o añadir indicador
+                                        const indicador = document.createElement('span');
+                                        indicador.className = 'turno-indicador';
+                                        
+                                        switch(turnoSeleccionado) {
+                                            case 'manana':
+                                                indicador.textContent = 'M';
+                                                break;
+                                            case 'tarde':
+                                                indicador.textContent = 'T';
+                                                break;
+                                            case 'noche':
+                                                indicador.textContent = 'N';
+                                                break;
+                                            case 'libre':
+                                                indicador.textContent = 'Libre';
+                                                break;
+                                        }
+                                        
+                                        dia.appendChild(indicador);
+                                    }
+                                    
+                                    // Guardar en el objeto turnos
+                                    turnos[clave] = turnoSeleccionado;
+                                    diaEncontrado = true;
+                                }
+                            });
+                        }
+                    });
+                    
+                    // Cerrar modal
+                    modal.style.display = 'none';
+                    
+                    if (diaEncontrado) {
+                        // Mostrar notificación
+                        mostrarNotificacion('Turno asignado correctamente');
+                    }
+                } else if (!turnoSeleccionado) {
+                    alert('Por favor, selecciona un turno primero');
+                }
+            });
+            
+            // Cancelar selección de turno
+            document.getElementById('cancelarTurno').addEventListener('click', function() {
+                modal.style.display = 'none';
+                turnoSeleccionado = null;
+            });
+            
+            // Guardar calendario
+            document.getElementById('guardar').addEventListener('click', function() {
+                localStorage.setItem('turnosCalendario2025', JSON.stringify(turnos));
+                mostrarNotificacion('Calendario guardado correctamente');
+            });
+            
+            // Cargar turnos
+            document.getElementById('cargar').addEventListener('click', function() {
+                const datosGuardados = localStorage.getItem('turnosCalendario2025');
+                if (datosGuardados) {
+                    turnos = JSON.parse(datosGuardados);
+                    location.reload(); // Recargar para mostrar los datos
+                } else {
+                    mostrarNotificacion('No hay datos guardados', true);
+                }
+            });
+            
+            // Limpiar todo
+            document.getElementById('limpiar').addEventListener('click', function() {
+                if (confirm('¿Estás seguro de que quieres eliminar todos los turnos guardados?')) {
+                    localStorage.removeItem('turnosCalendario2025');
+                    location.reload();
+                }
+            });
+            
+            // Cerrar modal al hacer clic fuera
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                    turnoSeleccionado = null;
+                }
+            });
+            
+            // Función para mostrar notificaciones
+            function mostrarNotificacion(mensaje, esError = false) {
+                notificacion.textContent = mensaje;
+                notificacion.style.backgroundColor = esError ? '#e74c3c' : '#2c3e50';
+                notificacion.classList.add('mostrar');
+                
+                setTimeout(() => {
+                    notificacion.classList.remove('mostrar');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
